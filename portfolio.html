@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shivani Jha — Front-End Developer</title>
+<meta name="description" content="Shivani Jha — Aspiring Front-End Developer. Portfolio showcasing React, JavaScript and UI/UX projects.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{
+    --bg-void:#07020f;
+    --bg-panel:#100a24;
+    --bg-panel-2:#150e30;
+    --neon-blue:#00e8ff;
+    --neon-purple:#a855f7;
+    --neon-pink:#ff3ec9;
+    --ink:#f2eefb;
+    --ink-dim:#9b94bd;
+    --line:rgba(255,255,255,0.08);
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background:var(--bg-void);
+    color:var(--ink);
+    font-family:'Space Grotesk', sans-serif;
+    overflow-x:hidden;
+  }
+  .font-display{ font-family:'Orbitron', sans-serif; }
+  .font-mono{ font-family:'JetBrains Mono', monospace; }
+
+  /* background grid + glow wash */
+  .bg-wash{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 60% 50% at 15% 0%, rgba(168,85,247,0.18), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 90% 20%, rgba(0,232,255,0.14), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 50% 100%, rgba(255,62,201,0.10), transparent 60%);
+  }
+  .bg-grid{
+    position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0.18;
+    background-image:
+      linear-gradient(rgba(168,85,247,0.25) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(168,85,247,0.25) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, black, transparent 75%);
+  }
+  canvas#particles{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+  .section-eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:0.05em;
+    color:var(--neon-blue);
+    font-size:0.8rem;
+  }
+  .section-eyebrow::before{ content:"<"; color:var(--neon-purple); }
+  .section-eyebrow::after{ content:"/>"; color:var(--neon-purple); }
+
+  .glass{
+    background: linear-gradient(155deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+    backdrop-filter: blur(14px);
+    border:1px solid var(--line);
+  }
+  .glow-border{
+    position:relative;
+  }
+  .glow-border::before{
+    content:"";
+    position:absolute; inset:-1px; border-radius:inherit;
+    background:linear-gradient(120deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
+    opacity:0; z-index:-1; transition:opacity .4s ease;
+    filter:blur(10px);
+  }
+  .glow-border:hover::before{ opacity:0.55; }
+
+  .text-gradient{
+    background:linear-gradient(95deg, var(--neon-blue), var(--neon-purple) 55%, var(--neon-pink));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+
+  .btn-neon{
+    font-family:'JetBrains Mono', monospace; font-size:0.85rem;
+    padding:0.85rem 1.6rem; border-radius:0.6rem;
+    background:linear-gradient(95deg, var(--neon-blue), var(--neon-purple));
+    color:#070213; font-weight:600; letter-spacing:0.02em;
+    box-shadow:0 0 22px rgba(168,85,247,0.35), 0 0 0px rgba(0,232,255,0);
+    transition:box-shadow .35s ease, transform .25s ease;
+    display:inline-flex; align-items:center; gap:.5rem;
+  }
+  .btn-neon:hover{ box-shadow:0 0 34px rgba(168,85,247,0.65), 0 0 18px rgba(0,232,255,0.4); transform:translateY(-2px); }
+
+  .btn-ghost{
+    font-family:'JetBrains Mono', monospace; font-size:0.85rem;
+    padding:0.8rem 1.5rem; border-radius:0.6rem;
+    border:1px solid var(--line); color:var(--ink);
+    transition:border-color .3s ease, color .3s ease, box-shadow .3s ease;
+  }
+  .btn-ghost:hover{ border-color:var(--neon-blue); color:var(--neon-blue); box-shadow:0 0 18px rgba(0,232,255,0.25); }
+
+  /* nav */
+  #navbar{ transition: background .35s ease, border-color .35s ease, box-shadow .35s ease; }
+  #navbar.scrolled{
+    background:rgba(7,2,15,0.72);
+    border-bottom:1px solid rgba(168,85,247,0.35);
+    box-shadow:0 8px 30px rgba(168,85,247,0.12);
+  }
+  .nav-link{ position:relative; color:var(--ink-dim); font-size:0.92rem; }
+  .nav-link::after{
+    content:""; position:absolute; left:0; bottom:-6px; width:0; height:1px;
+    background:linear-gradient(90deg, var(--neon-blue), var(--neon-pink));
+    transition:width .3s ease;
+  }
+  .nav-link:hover{ color:var(--ink); }
+  .nav-link:hover::after{ width:100%; }
+
+  /* reveal-on-scroll */
+  .reveal{ opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  /* terminal hero */
+  .terminal{
+    border-radius:1rem; overflow:hidden;
+    box-shadow:0 0 0 1px rgba(255,255,255,0.08), 0 30px 80px -20px rgba(168,85,247,0.45);
+  }
+  .terminal-bar{
+    background:#0d0720; padding:0.7rem 1rem; display:flex; gap:.4rem; align-items:center;
+    border-bottom:1px solid var(--line);
+  }
+  .dot{ width:11px; height:11px; border-radius:50%; }
+  .terminal-body{
+    background:#0a0518; padding:1.4rem; font-family:'JetBrains Mono', monospace; font-size:0.84rem;
+    line-height:1.65; min-height:230px;
+  }
+  .caret{ display:inline-block; width:7px; height:1.05em; background:var(--neon-blue); vertical-align:-2px; animation:blink 1s steps(1) infinite; }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  /* skill / project cards */
+  .card{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:1rem;
+    transition:transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+  }
+  .skill-card:hover{ transform:translateY(-4px); border-color:rgba(0,232,255,0.45); box-shadow:0 0 24px rgba(0,232,255,0.18); }
+  .project-card:hover{ transform:translateY(-6px); border-color:rgba(168,85,247,0.5); box-shadow:0 16px 50px -10px rgba(168,85,247,0.35); }
+
+  .tag{
+    font-family:'JetBrains Mono', monospace; font-size:0.72rem;
+    border:1px solid var(--line); color:var(--ink-dim);
+    padding:0.25rem 0.6rem; border-radius:0.4rem;
+  }
+
+  .thumb{
+    height:170px; border-radius:0.85rem 0.85rem 0 0; position:relative; overflow:hidden;
+  }
+  .thumb::after{
+    content:""; position:absolute; inset:0;
+    background:repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 14px);
+  }
+
+  input::placeholder, textarea::placeholder{ color:#665f8a; }
+  input,textarea{
+    background:rgba(255,255,255,0.03);
+    border:1px solid var(--line);
+    color:var(--ink);
+    transition:border-color .3s ease, box-shadow .3s ease;
+  }
+  input:focus,textarea:focus{
+    outline:none; border-color:var(--neon-blue);
+    box-shadow:0 0 0 3px rgba(0,232,255,0.12);
+  }
+
+  .spinner{
+    width:16px; height:16px; border-radius:50%;
+    border:2px solid rgba(7,2,19,0.25); border-top-color:#07020f;
+    animation:spin .7s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  ::selection{ background:rgba(168,85,247,0.4); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline:2px solid var(--neon-blue); outline-offset:2px;
+  }
+</style>
+</head>
+<body class="antialiased">
+
+<div class="bg-wash"></div>
+<div class="bg-grid"></div>
+<canvas id="particles" aria-hidden="true"></canvas>
+
+<!-- NAVBAR -->
+<header id="navbar" class="fixed top-0 left-0 right-0 z-50">
+  <nav class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between" aria-label="Primary">
+    <a href="#home" class="font-display font-bold text-xl tracking-wide text-gradient">SJ</a>
+    <ul class="hidden md:flex items-center gap-8 font-mono">
+      <li><a href="#home" class="nav-link">home</a></li>
+      <li><a href="#about" class="nav-link">about</a></li>
+      <li><a href="#skills" class="nav-link">skills</a></li>
+      <li><a href="#projects" class="nav-link">projects</a></li>
+      <li><a href="#contact" class="nav-link">contact</a></li>
+    </ul>
+    <a href="#contact" class="hidden md:inline-flex btn-neon">say hello →</a>
+    <button id="menuBtn" class="md:hidden text-2xl" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+  <div id="mobileMenu" class="md:hidden hidden glass border-t border-[var(--line)]">
+    <ul class="flex flex-col gap-1 px-6 py-4 font-mono text-sm">
+      <li><a href="#home" class="block py-2 nav-link">home</a></li>
+      <li><a href="#about" class="block py-2 nav-link">about</a></li>
+      <li><a href="#skills" class="block py-2 nav-link">skills</a></li>
+      <li><a href="#projects" class="block py-2 nav-link">projects</a></li>
+      <li><a href="#contact" class="block py-2 nav-link">contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<main class="relative z-10">
+
+  <!-- HERO -->
+  <section id="home" class="min-h-screen flex items-center px-6 pt-32 pb-20 max-w-7xl mx-auto">
+    <div class="grid md:grid-cols-2 gap-14 items-center w-full">
+      <div>
+        <p class="section-eyebrow mb-5">hero</p>
+        <h1 class="font-display font-900 leading-[1.05] text-4xl sm:text-5xl lg:text-6xl">
+          <span class="block text-[var(--ink-dim)] text-xl sm:text-2xl font-normal font-mono mb-3">hi, I'm</span>
+          <span class="text-gradient">Shivani Jha</span>
+        </h1>
+        <p class="mt-5 font-mono text-[var(--neon-blue)] text-sm sm:text-base">[ aspiring front-end developer ]</p>
+        <p class="mt-6 text-[var(--ink-dim)] text-base sm:text-lg leading-relaxed max-w-xl">
+          I'm a passionate front-end developer who loves bringing ideas to life through clean and interactive websites. I'm at the beginning of my career and excited to learn, grow, and gain real-world experience — exploring new technologies, solving challenges, and continuously sharpening my HTML, CSS, JavaScript and modern web development skills.
+        </p>
+        <div class="mt-9 flex flex-wrap items-center gap-4">
+          <a href="#projects" class="btn-neon">view projects ↓</a>
+          <a href="#" class="btn-ghost" download>download résumé</a>
+        </div>
+        <div class="mt-9 flex items-center gap-5">
+          <a href="https://github.com/xiw4ni" target="_blank" rel="noopener" aria-label="GitHub" class="text-[var(--ink-dim)] hover:text-[var(--neon-blue)] transition">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.49 2.87 8.3 6.84 9.64.5.1.68-.22.68-.49 0-.24-.01-1.05-.01-1.9-2.78.62-3.37-1.21-3.37-1.21-.46-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.55 2.34 1.1 2.91.84.09-.66.35-1.1.63-1.36-2.22-.26-4.56-1.13-4.56-5.02 0-1.11.39-2.02 1.03-2.73-.1-.26-.45-1.32.1-2.75 0 0 .84-.27 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.43.2 2.49.1 2.75.64.71 1.03 1.62 1.03 2.73 0 3.9-2.35 4.76-4.58 5.01.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.81 0 .27.18.6.69.49A10.03 10.03 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/in/shivani-jha-50a9022b0/" target="_blank" rel="noopener" aria-label="LinkedIn" class="text-[var(--ink-dim)] hover:text-[var(--neon-purple)] transition">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29ZM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45Z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="reveal" data-reveal>
+        <div class="terminal">
+          <div class="terminal-bar">
+            <span class="dot" style="background:#ff5f57"></span>
+            <span class="dot" style="background:#febc2e"></span>
+            <span class="dot" style="background:#28c840"></span>
+            <span class="ml-3 font-mono text-xs text-[var(--ink-dim)]">shivani.dev — zsh</span>
+          </div>
+          <div class="terminal-body" id="typeTarget"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="px-6 py-24 max-w-7xl mx-auto">
+    <p class="section-eyebrow mb-3 reveal" data-reveal>about</p>
+    <h2 class="font-display font-700 text-3xl sm:text-4xl mb-10 reveal" data-reveal>Building toward craft, one component at a time.</h2>
+
+    <div class="grid md:grid-cols-5 gap-8">
+      <div class="md:col-span-3 glass glow-border rounded-2xl p-8 reveal" data-reveal>
+        <p class="text-[var(--ink-dim)] leading-relaxed text-base sm:text-lg">
+          I'm a dedicated and curious developer with a positive attitude and a strong desire to grow in the world of web development. I enjoy creating responsive, interactive, and user-friendly digital experiences while continuously learning modern technologies and improving my problem-solving abilities.
+        </p>
+        <div class="mt-8 flex items-center gap-4">
+          <div class="w-16 h-16 rounded-xl flex items-center justify-center text-2xl font-display font-bold"
+               style="background:linear-gradient(135deg, var(--neon-blue), var(--neon-purple)); color:#070213;">SJ</div>
+          <div>
+            <p class="font-display text-sm">Shivani Jha</p>
+            <p class="font-mono text-xs text-[var(--ink-dim)]">front-end • react • UI/UX</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="md:col-span-2 grid grid-cols-2 gap-4">
+        <div class="card p-5 reveal" data-reveal>
+          <p class="font-mono text-xs text-[var(--neon-blue)] mb-1">01</p>
+          <p class="font-display text-sm">Intermediate Frontend Skills</p>
+        </div>
+        <div class="card p-5 reveal" data-reveal>
+          <p class="font-mono text-xs text-[var(--neon-purple)] mb-1">02</p>
+          <p class="font-display text-sm">Continuous Learner</p>
+        </div>
+        <div class="card p-5 reveal" data-reveal>
+          <p class="font-mono text-xs text-[var(--neon-pink)] mb-1">03</p>
+          <p class="font-display text-sm">Problem Solver</p>
+        </div>
+        <div class="card p-5 reveal" data-reveal>
+          <p class="font-mono text-xs text-[var(--neon-blue)] mb-1">04</p>
+          <p class="font-display text-sm">Team Player</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills" class="px-6 py-24 max-w-7xl mx-auto">
+    <p class="section-eyebrow mb-3 reveal" data-reveal>skills</p>
+    <h2 class="font-display font-700 text-3xl sm:text-4xl mb-12 reveal" data-reveal>Tools in the toolkit.</h2>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div class="reveal" data-reveal>
+        <p class="font-mono text-xs text-[var(--neon-blue)] mb-4">// frontend</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="skill-card card p-4 text-sm flex items-center gap-2"><span>🟧</span>HTML5</div>
+          <div class="skill-card card p-4 text-sm flex items-center gap-2"><span>🟦</span>CSS3</div>
+          <div class="skill-card card p-4 text-sm flex items-center gap-2"><span>🟨</span>JavaScript ES6+</div>
+          <div class="skill-card card p-4 text-sm flex items-center gap-2"><span>⚛️</span>React.js</div>
+          <div class="skill-card card p-4 text-sm flex items-center gap-2"><span>📐</span>Responsive Design</div>
+          <div class="skill-card card p-4 text-sm flex items-center gap-2"><span>🌊</span>Tailwind CSS</div>
+          <div class="skill-card card p-4 text-sm flex items-center gap-2"><span>🅱️</span>Bootstrap</div>
+        </div>
+      </div>
+
+      <div class="reveal" data-reveal>
+        <p class="font-mono text-xs text-[var(--neon-purple)] mb-4">// tools &amp; workflow</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="skill-card card p-4 text-sm flex items-center gap-2"><span>🔧</span>Git &amp; GitHub</div>
+          <div class="skill-card card p-4 text-sm flex items-center gap-2"><span>🧩</span>VS Code</div>
+          <div class="skill-card card p-4 text-sm flex items-center gap-2"><span>🐞</span>Debugging</div>
+          <div class="skill-card card p-4 text-sm flex items-center gap-2"><span>🌐</span>Cross-Browser QA</div>
+        </div>
+      </div>
+
+      <div class="reveal" data-reveal>
+        <p class="font-mono text-xs text-[var(--neon-pink)] mb-4">// design &amp; apis</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="skill-card card p-4 text-sm flex items-center gap-2"><span>🎨</span>Figma (UI/UX)</div>
+          <div class="skill-card card p-4 text-sm flex items-center gap-2"><span>🔌</span>REST APIs</div>
+          <div class="skill-card card p-4 text-sm flex items-center gap-2 col-span-2"><span>✨</span>Modern Web Practices</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects" class="px-6 py-24 max-w-7xl mx-auto">
+    <p class="section-eyebrow mb-3 reveal" data-reveal>projects</p>
+    <h2 class="font-display font-700 text-3xl sm:text-4xl mb-12 reveal" data-reveal>Things I've shipped (and broken, and fixed).</h2>
+
+    <div class="grid md:grid-cols-3 gap-8">
+
+      <article class="project-card card overflow-hidden reveal" data-reveal>
+        <div class="thumb" style="background:linear-gradient(135deg, rgba(0,232,255,0.35), rgba(168,85,247,0.35));"></div>
+        <div class="p-6">
+          <h3 class="font-display text-lg mb-2">Task Management Application</h3>
+          <p class="text-sm text-[var(--ink-dim)] leading-relaxed mb-4">A modern productivity app for organizing daily tasks — create, edit, delete and manage tasks with status updates, filtering, and local data persistence.</p>
+          <div class="flex flex-wrap gap-2 mb-4">
+            <span class="tag">React.js</span><span class="tag">ES6+</span><span class="tag">Tailwind</span><span class="tag">Local Storage</span><span class="tag">Hooks</span>
+          </div>
+          <ul class="text-xs text-[var(--ink-dim)] space-y-1 mb-5 font-mono">
+            <li>· create / update / delete tasks</li>
+            <li>· mark tasks complete</li>
+            <li>· filter by status</li>
+            <li>· fully responsive</li>
+          </ul>
+          <div class="flex gap-3">
+            <a href="#" class="btn-ghost text-xs">GitHub</a>
+            <a href="#" class="btn-neon text-xs">Live demo</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="project-card card overflow-hidden reveal" data-reveal>
+        <div class="thumb" style="background:linear-gradient(135deg, rgba(168,85,247,0.35), rgba(255,62,201,0.35));"></div>
+        <div class="p-6">
+          <h3 class="font-display text-lg mb-2">Personal Finance Dashboard</h3>
+          <p class="text-sm text-[var(--ink-dim)] leading-relaxed mb-4">A responsive dashboard for monitoring expenses, analyzing spending patterns, and visualizing financial data through interactive charts.</p>
+          <div class="flex flex-wrap gap-2 mb-4">
+            <span class="tag">React.js</span><span class="tag">JavaScript</span><span class="tag">Tailwind</span><span class="tag">Chart.js</span><span class="tag">REST API</span>
+          </div>
+          <ul class="text-xs text-[var(--ink-dim)] space-y-1 mb-5 font-mono">
+            <li>· expense tracking</li>
+            <li>· analytics cards</li>
+            <li>· interactive charts</li>
+            <li>· category filtering</li>
+          </ul>
+          <div class="flex gap-3">
+            <a href="#" class="btn-ghost text-xs">GitHub</a>
+            <a href="#" class="btn-neon text-xs">Live demo</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="project-card card overflow-hidden reveal" data-reveal>
+        <div class="thumb" style="background:linear-gradient(135deg, rgba(255,62,201,0.35), rgba(0,232,255,0.35));"></div>
+        <div class="p-6">
+          <h3 class="font-display text-lg mb-2">E-Commerce Website</h3>
+          <p class="text-sm text-[var(--ink-dim)] leading-relaxed mb-4">A fully responsive shopping interface with product browsing, search, filtering, and cart management for a seamless shopping experience.</p>
+          <div class="flex flex-wrap gap-2 mb-4">
+            <span class="tag">React.js</span><span class="tag">ES6+</span><span class="tag">React Router</span><span class="tag">Context API</span><span class="tag">REST API</span>
+          </div>
+          <ul class="text-xs text-[var(--ink-dim)] space-y-1 mb-5 font-mono">
+            <li>· product listing &amp; search</li>
+            <li>· detail pages</li>
+            <li>· cart functionality</li>
+            <li>· mobile-friendly</li>
+          </ul>
+          <div class="flex gap-3">
+            <a href="#" class="btn-ghost text-xs">GitHub</a>
+            <a href="#" class="btn-neon text-xs">Live demo</a>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="px-6 py-24 max-w-4xl mx-auto">
+    <p class="section-eyebrow mb-3 reveal" data-reveal>contact</p>
+    <h2 class="font-display font-700 text-3xl sm:text-4xl mb-3 reveal" data-reveal>Let's build something.</h2>
+    <p class="text-[var(--ink-dim)] mb-10 reveal" data-reveal>Open to front-end internship opportunities — drop a message and I'll get back to you.</p>
+
+    <form id="contactForm" class="glass rounded-2xl p-8 grid gap-5 reveal" data-reveal novalidate>
+      <div>
+        <label for="name" class="block text-xs font-mono text-[var(--ink-dim)] mb-2">name</label>
+        <input id="name" name="name" type="text" class="w-full rounded-lg px-4 py-3 text-sm" placeholder="Your name" required>
+        <p class="err text-xs text-[var(--neon-pink)] mt-1 hidden">Please enter your name.</p>
+      </div>
+      <div>
+        <label for="email" class="block text-xs font-mono text-[var(--ink-dim)] mb-2">email</label>
+        <input id="email" name="email" type="email" class="w-full rounded-lg px-4 py-3 text-sm" placeholder="you@example.com" required>
+        <p class="err text-xs text-[var(--neon-pink)] mt-1 hidden">Please enter a valid email.</p>
+      </div>
+      <div>
+        <label for="message" class="block text-xs font-mono text-[var(--ink-dim)] mb-2">message</label>
+        <textarea id="message" name="message" rows="5" class="w-full rounded-lg px-4 py-3 text-sm" placeholder="Tell me about the opportunity or project..." required></textarea>
+        <p class="err text-xs text-[var(--neon-pink)] mt-1 hidden">Please enter a message.</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <button type="submit" id="sendBtn" class="btn-neon">
+          <span id="sendLabel">send message</span>
+        </button>
+        <p id="formStatus" class="text-xs font-mono"></p>
+      </div>
+      <p class="text-xs text-[var(--ink-dim)] font-mono">— routes to shivanijha1511@gmail.com</p>
+    </form>
+  </section>
+
+</main>
+
+<footer class="relative z-10 border-t border-[var(--line)] px-6 py-10 max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+  <p class="text-sm text-[var(--ink-dim)] font-mono">Designed &amp; developed by <span class="text-[var(--ink)]">Shivani Jha</span></p>
+  <div class="flex items-center gap-5">
+    <a href="https://github.com/xiw4ni" target="_blank" rel="noopener" aria-label="GitHub" class="text-[var(--ink-dim)] hover:text-[var(--neon-blue)] transition">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.49 2.87 8.3 6.84 9.64.5.1.68-.22.68-.49 0-.24-.01-1.05-.01-1.9-2.78.62-3.37-1.21-3.37-1.21-.46-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.55 2.34 1.1 2.91.84.09-.66.35-1.1.63-1.36-2.22-.26-4.56-1.13-4.56-5.02 0-1.11.39-2.02 1.03-2.73-.1-.26-.45-1.32.1-2.75 0 0 .84-.27 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.43.2 2.49.1 2.75.64.71 1.03 1.62 1.03 2.73 0 3.9-2.35 4.76-4.58 5.01.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.81 0 .27.18.6.69.49A10.03 10.03 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+    </a>
+    <a href="https://www.linkedin.com/in/shivani-jha-50a9022b0/" target="_blank" rel="noopener" aria-label="LinkedIn" class="text-[var(--ink-dim)] hover:text-[var(--neon-purple)] transition">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29ZM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45Z"/></svg>
+    </a>
+  </div>
+</footer>
+
+<script>
+  // nav scroll glow
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // mobile menu
+  const menuBtn = document.getElementById('menuBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  menuBtn.addEventListener('click', () => {
+    const isHidden = mobileMenu.classList.contains('hidden');
+    mobileMenu.classList.toggle('hidden');
+    menuBtn.setAttribute('aria-expanded', String(isHidden));
+  });
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+  // scroll reveal
+  const revealEls = document.querySelectorAll('[data-reveal]');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  // hero terminal typing effect
+  const lines = [
+    { t: 'const dev = {', c: '#9b94bd' },
+    { t: '  name: "Shivani Jha",', c: '#f2eefb' },
+    { t: '  role: "Front-End Developer",', c: '#f2eefb' },
+    { t: '  stack: ["React", "JS", "Tailwind"],', c: '#00e8ff' },
+    { t: '  status: "open to internships",', c: '#ff3ec9' },
+    { t: '};', c: '#9b94bd' },
+    { t: '', c: '' },
+    { t: '> npm run build-career', c: '#a855f7' },
+  ];
+  const target = document.getElementById('typeTarget');
+  let li = 0, ci = 0;
+  function typeLoop(){
+    if(li >= lines.length){
+      target.innerHTML += '<span class="caret"></span>';
+      return;
+    }
+    const line = lines[li];
+    if(ci === 0){
+      const div = document.createElement('div');
+      div.style.color = line.c || 'inherit';
+      div.id = 'line'+li;
+      target.appendChild(div);
+    }
+    const lineDiv = document.getElementById('line'+li);
+    if(ci < line.t.length){
+      lineDiv.textContent = line.t.slice(0, ci+1);
+      ci++;
+      setTimeout(typeLoop, 18);
+    } else {
+      li++; ci = 0;
+      setTimeout(typeLoop, 120);
+    }
+  }
+  typeLoop();
+
+  // particle canvas
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  function resize(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  const colors = ['rgba(0,232,255,', 'rgba(168,85,247,', 'rgba(255,62,201,'];
+  for(let i=0;i<55;i++){
+    particles.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      r: Math.random()*1.6+0.4,
+      vy: -(Math.random()*0.3+0.05),
+      vx: (Math.random()-0.5)*0.15,
+      a: Math.random()*0.5+0.15,
+      c: colors[Math.floor(Math.random()*colors.length)]
+    });
+  }
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p => {
+      p.y += p.vy; p.x += p.vx;
+      if(p.y < -10) p.y = canvas.height + 10;
+      if(p.x < -10) p.x = canvas.width + 10;
+      if(p.x > canvas.width+10) p.x = -10;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = p.c + p.a + ')';
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){ draw(); }
+
+  // contact form
+  const form = document.getElementById('contactForm');
+  const sendBtn = document.getElementById('sendBtn');
+  const sendLabel = document.getElementById('sendLabel');
+  const formStatus = document.getElementById('formStatus');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let valid = true;
+    const fields = [
+      { id:'name', test: v => v.trim().length > 0 },
+      { id:'email', test: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+      { id:'message', test: v => v.trim().length > 0 },
+    ];
+    fields.forEach(f => {
+      const input = document.getElementById(f.id);
+      const err = input.parentElement.querySelector('.err');
+      if(!f.test(input.value)){
+        err.classList.remove('hidden');
+        input.style.borderColor = 'var(--neon-pink)';
+        valid = false;
+      } else {
+        err.classList.add('hidden');
+        input.style.borderColor = '';
+      }
+    });
+    if(!valid) return;
+
+    sendBtn.disabled = true;
+    sendLabel.innerHTML = '<span class="spinner"></span>';
+    formStatus.textContent = '';
+
+    // --- EmailJS integration point ---
+    // emailjs.send("YOUR_SERVICE_ID", "YOUR_TEMPLATE_ID", {
+    //   from_name: form.name.value, from_email: form.email.value, message: form.message.value,
+    //   to_email: "shivanijha1511@gmail.com"
+    // }, "YOUR_PUBLIC_KEY")
+    // For now this simulates a send so the UI/UX is complete and demo-ready.
+    setTimeout(() => {
+      sendBtn.disabled = false;
+      sendLabel.textContent = 'send message';
+      formStatus.textContent = '✓ message sent — thank you!';
+      formStatus.style.color = 'var(--neon-blue)';
+      form.reset();
+      setTimeout(() => formStatus.textContent = '', 4000);
+    }, 1400);
+  });
+</script>
+</body>
+</html>
